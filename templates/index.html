@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>XrayAI | X-ray Analysis</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">✚</div>
+                <h2>XrayAI</h2>
+            </div>
+
+            <a href="/" class="nav-item active">
+                <span>▦</span> Dashboard
+            </a>
+
+        </aside>
+
+
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <h2>X-ray Analysis</h2>
+
+                <div class="profile">
+                    <div class="profile-icon">X</div>
+                    <span>XrayAI User</span>
+                </div>
+
+            </header>
+
+
+            <section class="welcome">
+
+                <div>
+                    <h1>Welcome to XrayAI</h1>
+
+                    <p class="welcome-text">
+                        Upload a chest or bone X-ray image to view its analysis results.
+                    </p>
+                </div>
+
+                <div class="welcome-icon">✚</div>
+
+            </section>
+
+
+            <section class="upload-card">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>Upload X-ray Image</h3>
+                        <p>Select the X-ray type and choose an image from your device.</p>
+                    </div>
+                </div>
+
+
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+
+                    <div class="form-field">
+
+                        <label for="xray_type">Select X-ray Type</label>
+
+                        <select name="xray_type" id="xray_type" required>
+
+                            <option value="chest"
+                                {% if selected_type == "chest" %}selected{% endif %}>
+                                Chest X-ray
+                            </option>
+
+                            <option value="bone"
+                                {% if selected_type == "bone" %}selected{% endif %}>
+                                Bone X-ray
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="upload-area">
+
+                        <div class="upload-icon">↑</div>
+
+                        <h3>Choose your X-ray image</h3>
+
+                        <p>Supported formats: JPG, JPEG and PNG</p>
+
+                        <!-- Visible file input: no hidden input or label workaround -->
+                        <input
+                            type="file"
+                            name="xray"
+                            id="xray"
+                            accept=".jpg,.jpeg,.png"
+                            required
+                        >
+
+                        <p class="file-name" id="file-name">
+                            No file selected
+                        </p>
+
+                    </div>
+
+
+                    <button type="submit" class="upload-button">
+                        Analyse Image <span>→</span>
+                    </button>
+
+                </form>
+
+
+                {% if error %}
+                    <div class="message error">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                {% if message %}
+                    <div class="message success">
+                        {{ message }}
+                    </div>
+                {% endif %}
+
+            </section>
+
+
+            <div class="content-grid">
+
+
+                <section class="content-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Image Preview</h3>
+                            <p>Uploaded X-ray image</p>
+                        </div>
+
+                        <span class="card-icon">▧</span>
+                    </div>
+
+
+                    <div class="preview-area">
+
+                        {% if image_url %}
+
+                            <img src="{{ image_url }}" alt="Uploaded X-ray">
+
+                        {% else %}
+
+                            <div class="empty-state">
+                                <span>▧</span>
+                                <p>Your uploaded image will appear here.</p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+
+
+                <section class="content-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Analysis Results</h3>
+                        </div>
+
+                        <span class="card-icon">⌁</span>
+                    </div>
+
+
+                    <div class="result-area">
+
+                        <div class="result-icon">✦</div>
+
+                        {% if result %}
+
+                            <p class="prediction-result">
+                                {{ result }}
+                            </p>
+
+                            {% if confidence is defined %}
+                                <p class="model-score">
+                                    Model score: {{ confidence }}%
+                                </p>
+                            {% endif %}
+
+                            <p class="result-note">
+                                This is an experimental model prediction.
+                                It is not a medical diagnosis and should not
+                                be used to make medical decisions.
+                            </p>
+
+                        {% else %}
+
+                            <h4>Awaiting Analysis</h4>
+
+                            <p>
+                                Upload an X-ray image to view the classification.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script>
+
+        const fileInput = document.getElementById("xray");
+        const fileName = document.getElementById("file-name");
+
+        fileInput.addEventListener("change", function () {
+
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+            } else {
+                fileName.textContent = "No file selected";
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
